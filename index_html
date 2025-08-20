@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Malla curricular – Psicología UTP</title>
+  <style>
+    :root{
+      --bg:#f7f9fc;
+      --panel:#ffffff;
+      --ink:#1f2937;
+      --muted:#6b7280;
+      --primary:#6aa9ff;
+      --primary-ink:#0f172a;
+      --ok:#22c55e;
+      --warn:#f59e0b;
+      --lock:#cbd5e1;
+      --chip:#e8f0ff;
+      --shadow: 0 6px 20px rgba(2,6,23,.08);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      color:var(--ink); background:linear-gradient(180deg, #f9fbff 0%, #f4f7fc 100%);
+    }
+
+    header{
+      position:sticky; top:0; z-index:10; backdrop-filter:saturate(140%) blur(6px);
+      background:rgba(255,255,255,.75); border-bottom:1px solid #eef2f7;
+    }
+    .wrap{max-width:1400px; margin:auto; padding:16px 20px}
+    header .wrap{display:flex; gap:14px; align-items:center; justify-content:space-between}
+    h1{font-size:clamp(18px,2.2vw,26px); margin:0; letter-spacing:.2px}
+    .controls{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+    button, .chip{
+      appearance:none; border:1px solid #e5e7eb; background:var(--panel); color:var(--ink);
+      padding:10px 14px; border-radius:12px; cursor:pointer; box-shadow:var(--shadow);
+      transition:transform .06s ease, background .2s ease, border-color .2s ease; font-weight:600;
+    }
+    button:hover{transform:translateY(-1px)}
+    .chip{background:var(--chip); border-color:#dbe7ff; font-weight:700}
+
+    .legend{display:flex; gap:10px; align-items:center; color:var(--muted); font-size:14px}
+    .legend .dot{width:10px; height:10px; border-radius:999px; display:inline-block}
+    .dot.ok{background:var(--ok)}
+    .dot.lock{background:var(--lock)}
+    .dot.free{background:var(--primary)}
+
+    main{padding:26px 20px}
+
+    .grid{
+      max-width:1400px; margin:auto; display:grid; gap:16px; align-items:start;
+      grid-template-columns:repeat( auto-fit, minmax(220px, 1fr) );
+    }
+
+    .col{
+      background:var(--panel); border:1px solid #eef2f7; border-radius:var(--radius); box-shadow:var(--shadow);
+      display:flex; flex-direction:column; min-height:140px; overflow:hidden
+    }
+    .col h2{
+      margin:0; padding:14px 16px; background:linear-gradient(180deg,#fff, #f7faff);
+      border-bottom:1px solid #eef2f7; font-size:18px; display:flex; justify-content:space-between; align-items:center
+    }
+    .col h2 small{color:var(--muted); font-weight:600}
+
+    .list{padding:12px; display:flex; flex-direction:column; gap:10px}
+
+    .course{
+      position:relative; padding:12px 12px 12px 44px; border:1px solid #e5e7eb; border-radius:14px;
+      background:#fff; cursor:pointer; transition:background .2s ease, border-color .2s ease, transform .06s ease;
+    }
+    .course:hover{transform:translateY(-1px)}
+    .course.locked{cursor:not-allowed; background:#f8fafc; color:#94a3b8; border-color:#e2e8f0}
+
+    .course .name{font-weight:700; font-size:14.5px; line-height:1.3}
+    .course .badge{font-size:12px; color:var(--muted)}
+
+    .check{
+      position:absolute; left:10px; top:50%; transform:translateY(-50%);
+      width:22px; height:22px; border-radius:999px; border:2px solid #cbd5e1; background:#fff; display:grid; place-items:center; font-size:14px;
+    }
+    .course.passed{border-color:#bbf7d0; background:#f0fdf4}
+    .course.passed .check{background:var(--ok); border-color:var(--ok); color:#fff}
+
+    .course.locked .check{border-color:#e5e7eb; background:#f8fafc; color:#94a3b8}
+    .course.locked::after{
+      content:"🔒"; position:absolute; right:10px; top:10px; font-size:16px; opacity:.8
+    }
+
+    /* Tooltip using data-tooltip attribute */
+    .course[data-tooltip]:hover::before{
+      content:attr(data-tooltip);
+      position:absolute; left:14px; right:14px; bottom:100%; transform:translateY(-8px);
+      background:#111827; color:#fff; padding:8px 10px; border-radius:10px; font-size:12px; line-height:1.2;
+      box-shadow:0 10px 30px rgba(0,0,0,.18); white-space:pre-wrap
+    }
+    .course[data-tooltip]:hover::after{
+      content:""; position:absolute; left:28px; bottom:100%; transform:translateY(2px);
+      border:8px solid transparent; border-top-color:#111827
+    }
+
+    .subhead{max-width:1400px; margin:0 auto 14px; color:var(--muted); display:flex; gap:8px; align-items:center; padding:0 20px}
+    .kbd{border:1px solid #e5e7eb; background:#fff; padding:2px 6px; border-radius:6px; font-size:12px}
+
+    footer{padding:30px 20px; color:var(--muted); text-align:center}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>📚 Malla curricular – Psicología UTP <span class="chip">Archivo único (HTML+CSS+JS)</span></h1>
+      <div class="controls">
+        <button id="btnReset" title="Borrar todo el progreso guardado">Reiniciar progreso</button>
+        <div class="legend">
+          <span class="dot free"></span> Disponible
+          <span class="dot lock"></span> Bloqueada
+          <span class="dot ok"></span> Aprobada
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="subhead">
+    Consejo: haz clic en cada curso para marcarlo como aprobado. Si está bloqueado, pasa el mouse para ver el <span class="kbd">tooltip</span> con los requisitos faltantes.
+  </div>
+
+  <main>
+    <div id="grid" class="grid" aria-live="polite"></div>
+  </main>
+
+  <footer>
+    Hecho con ♥ para estudiantes de Psicología UTP. Tu progreso se guarda automáticamente en este navegador (localStorage).
+  </footer>
+
+  <script>
+  // ====== Datos de la malla ======
+  // Utiliza IDs cortos para dependencias. Puedes editar/añadir fácilmente.
+  const curriculum = [
+    // 1er ciclo
+    {id:'obs-comp', name:'Observación del comportamiento', cycle:1, prereq:[]},
+    {id:'intro-psi', name:'Introducción a la psicología', cycle:1, prereq:[]},
+    {id:'ing-1', name:'Inglés I', cycle:1, prereq:[]},
+    {id:'ind-med', name:'Individuo y medio ambiente', cycle:1, prereq:[]},
+    {id:'comp-red-1', name:'Comprensión y redacción de textos I', cycle:1, prereq:[]},
+    {id:'ivu', name:'Introducción a la vida universitaria (IVU)', cycle:1, prereq:[]},
+
+    // 2do ciclo
+    {id:'obs-entre', name:'Observación y entrevista', cycle:2, prereq:['obs-comp']},
+    {id:'tec-apr', name:'Tecnologías del aprendizaje', cycle:2, prereq:[]},
+    {id:'bases-bio', name:'Bases biológicas del comportamiento', cycle:2, prereq:['intro-psi']},
+    {id:'ing-2', name:'Inglés II', cycle:2, prereq:['ing-1']},
+    {id:'comp-red-2', name:'Comprensión y redacción de textos II', cycle:2, prereq:['comp-red-1']},
+    {id:'desarrollo-1', name:'Psicología del desarrollo I', cycle:2, prereq:['intro-psi']},
+
+    // 3er ciclo
+    {id:'psi-exp', name:'Psicología experimental', cycle:3, prereq:['intro-psi']},
+    {id:'neuro', name:'Neuropsicología', cycle:3, prereq:['bases-bio']},
+    {id:'personalidad', name:'Personalidad', cycle:3, prereq:['intro-psi']},
+    {id:'ing-3', name:'Inglés III', cycle:3, prereq:['ing-2']},
+    {id:'peru', name:'Problemas y desafíos en el Perú actual', cycle:3, prereq:[]},
+    {id:'desarrollo-2', name:'Psicología del desarrollo II', cycle:3, prereq:['desarrollo-1']},
+
+    // 4to ciclo
+    {id:'psicopatologia', name:'Psicopatología', cycle:4, prereq:['personalidad']},
+    {id:'estad-desc', name:'Estadística descriptiva para psicología', cycle:4, prereq:[]},
+    {id:'ciudadania', name:'Ciudadanía y reflexión ética', cycle:4, prereq:[]},
+    {id:'ing-4', name:'Inglés IV', cycle:4, prereq:['ing-3']},
+    {id:'social-com', name:'Psicología social - comunitaria', cycle:4, prereq:[]},
+    {id:'pruebas-psico', name:'Pruebas psicométricas', cycle:4, prereq:['estad-desc']},
+
+    // 5to ciclo
+    {id:'motivacion', name:'Motivación y emoción', cycle:5, prereq:['psi-exp']},
+    {id:'pruebas-proy', name:'Pruebas proyectivas', cycle:5, prereq:['pruebas-psico']},
+    {id:'portafolio-1', name:'Curso integrador I: Portafolio I', cycle:5, prereq:[]},
+    {id:'estad-inf', name:'Estadística inferencial para psicología', cycle:5, prereq:['estad-desc']},
+    {id:'invest-acad', name:'Investigación académica', cycle:5, prereq:['estad-desc']},
+    {id:'elem-bus-eng', name:'Elementary Business English', cycle:5, prereq:['ing-3']},
+    {id:'psico-infanto', name:'Psicopatología infanto - juvenil', cycle:5, prereq:['psicopatologia']},
+    {id:'sexualidad', name:'Psicología de la sexualidad', cycle:5, prereq:['personalidad']},
+
+    // 6to ciclo
+    {id:'cultural', name:'Psicología cultural', cycle:6, prereq:['social-com']},
+    {id:'constr-pruebas', name:'Construcción de pruebas psicológicas', cycle:6, prereq:['pruebas-psico','estad-inf']},
+    {id:'dinamica-gr', name:'Dinámica de grupos', cycle:6, prereq:['social-com']},
+    {id:'educativa', name:'Psicología educativa', cycle:6, prereq:['desarrollo-2']},
+    {id:'diag-dif', name:'Diagnóstico diferencial', cycle:6, prereq:['psicopatologia']},
+    {id:'organizaciones', name:'Psicología de las organizaciones', cycle:6, prereq:['social-com']},
+
+    // 7mo ciclo
+    {id:'diag-voc', name:'Diagnóstico vocacional y educacional', cycle:7, prereq:['educativa']},
+    {id:'creatividad', name:'Creatividad e innovación', cycle:7, prereq:[]},
+    {id:'dificultades-apr', name:'Dificultades del aprendizaje', cycle:7, prereq:['educativa']},
+    {id:'tecnicas-psico', name:'Técnicas psicoterapéuticas', cycle:7, prereq:['psicopatologia']},
+    {id:'gestion-humana', name:'Gestión humana en las organizaciones', cycle:7, prereq:['organizaciones']},
+    {id:'forense', name:'Psicología forense', cycle:7, prereq:['psicopatologia']},
+    {id:'salud-psicolaboral', name:'Salud psicolaboral', cycle:7, prereq:['organizaciones']},
+
+    // 8vo ciclo
+    {id:'salud-mental', name:'Salud mental y rehabilitación social', cycle:8, prereq:['psicopatologia']},
+    {id:'form-invest', name:'Formación para la investigación en psicología', cycle:8, prereq:['invest-acad']},
+    {id:'portafolio-2', name:'Curso integrador II: Portafolio II', cycle:8, prereq:['portafolio-1']},
+    {id:'interv-psicoedu', name:'Intervención psicoeducativa', cycle:8, prereq:['dificultades-apr']},
+    {id:'etica', name:'Ética en psicología', cycle:8, prereq:['ciudadania']},
+    {id:'diag-desar-org', name:'Diagnóstico y desarrollo organizacional', cycle:8, prereq:['organizaciones','gestion-humana']},
+
+    // 9no ciclo
+    {id:'consultoria-org', name:'Consultoría en organizaciones', cycle:9, prereq:['diag-desar-org']},
+    {id:'invest-aplic', name:'Investigación aplicada a la psicología', cycle:9, prereq:['form-invest','invest-acad']},
+    {id:'internado-1', name:'Internado I – Psicología', cycle:9, prereq:['portafolio-2','etica']},
+
+    // 10mo ciclo
+    {id:'internado-2', name:'Internado II – Psicología', cycle:10, prereq:['internado-1']},
+    {id:'taller-invest', name:'Taller de investigación – Psicología', cycle:10, prereq:['invest-aplic']},
+    {id:'empleabilidad', name:'Formación para la empleabilidad', cycle:10, prereq:[]},
+  ];
+
+  const STORAGE_KEY = 'utp_psico_malla_v1';
+  let passed = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'));
+
+  const cycles = Array.from(new Set(curriculum.map(c=>c.cycle))).sort((a,b)=>a-b);
+  const grid = document.getElementById('grid');
+
+  // Construir columnas por ciclo
+  const cols = new Map();
+  cycles.forEach(cycle=>{
+    const col = document.createElement('section');
+    col.className = 'col';
+    const h2 = document.createElement('h2');
+    h2.innerHTML = `${cycle}º ciclo <small id="count-${cycle}"></small>`;
+    const list = document.createElement('div');
+    list.className = 'list';
+    col.appendChild(h2); col.appendChild(list); grid.appendChild(col);
+    cols.set(cycle, list);
+  });
+
+  // Crear tarjetas de curso
+  const nodes = new Map();
+  curriculum.forEach(course => {
+    const card = document.createElement('div');
+    card.className = 'course';
+    card.dataset.id = course.id;
+
+    const check = document.createElement('div');
+    check.className = 'check';
+    check.textContent = '✓';
+
+    const name = document.createElement('div');
+    name.className = 'name';
+    name.textContent = course.name;
+
+    const badge = document.createElement('div');
+    badge.className = 'badge';
+    badge.textContent = course.prereq.length ? `Requisitos: ${course.prereq.length}` : 'Sin requisitos';
+
+    card.appendChild(check);
+    card.appendChild(name);
+    card.appendChild(badge);
+
+    cols.get(course.cycle).appendChild(card);
+    nodes.set(course.id, card);
+
+    card.addEventListener('click', (e)=>{
+      const locked = card.classList.contains('locked');
+      if(locked){
+        // pequeño temblor al intentar marcar bloqueado
+        card.animate([
+          {transform:'translateX(0)'},
+          {transform:'translateX(-3px)'},
+          {transform:'translateX(3px)'},
+          {transform:'translateX(0)'}
+        ],{duration:160});
+        return;
+      }
+      const id = course.id;
+      if(passed.has(id)) passed.delete(id); else passed.add(id);
+      persist();
+      render();
+    });
+  });
+
+  function isEligible(course){
+    return course.prereq.every(req => passed.has(req));
+  }
+
+  function missingOf(course){
+    return course.prereq.filter(req => !passed.has(req));
+  }
+
+  function persist(){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(passed)));
+  }
+
+  function updateCounts(){
+    cycles.forEach(cycle=>{
+      const inCycle = curriculum.filter(c=>c.cycle===cycle);
+      const done = inCycle.filter(c=>passed.has(c.id)).length;
+      const el = document.getElementById('count-'+cycle);
+      el.textContent = `${done}/${inCycle.length} aprob.`;
+      el.style.color = done===inCycle.length ? 'var(--ok)' : 'var(--muted)';
+    });
+  }
+
+  function render(){
+    curriculum.forEach(course =>{
+      const el = nodes.get(course.id);
+      const eligible = isEligible(course);
+      const done = passed.has(course.id);
+      el.classList.toggle('passed', done);
+      el.classList.toggle('locked', !eligible && !done);
+
+      const missing = missingOf(course);
+      if(!eligible && !done && missing.length){
+        const names = missing.map(id=>curriculum.find(c=>c.id===id)?.name || id);
+        el.setAttribute('data-tooltip', `Faltan: \n• ${names.join('\n• ')}`);
+      }else{
+        el.removeAttribute('data-tooltip');
+      }
+    });
+    updateCounts();
+  }
+
+  // Reset
+  document.getElementById('btnReset').addEventListener('click', ()=>{
+    if(confirm('¿Seguro que deseas borrar tu progreso?')){
+      passed.clear();
+      persist();
+      render();
+    }
+  });
+
+  // Render inicial
+  render();
+  </script>
+</body>
+</html>
